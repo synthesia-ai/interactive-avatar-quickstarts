@@ -12,7 +12,21 @@ Each recipe is self-contained, with its own README, dependencies, and `.env.exam
 
 ## Prerequisites
 
-Every recipe needs a **Synthesia API key** for [Interactive Avatars](https://www.synthesia.io/features/avatars/interactive-avatars) and a [**LiveKit Cloud**](https://cloud.livekit.io) project. Each recipe's README lists everything else it needs: providers, keys, and how to run it.
+Every recipe needs a **Synthesia API key** for [Interactive Avatars](https://www.synthesia.io/features/avatars/interactive-avatars) ([get one](https://developers.synthesia.io/docs/synthesia-api-quickstart)) and a [**LiveKit Cloud**](https://cloud.livekit.io) project. Each recipe's README lists everything else it needs: providers, keys, and how to run it.
+
+API keys can have an expiry (7 days to never). If a recipe that worked yesterday now fails with `AUTH`, check the key hasn't expired.
+
+## Other ways to add an avatar
+
+These recipes use the [LiveKit Agents plugin](https://developers.synthesia.io/docs/ia-livekit-plugin-reference) in Python. Synthesia Interactive Avatars also work with:
+
+| If you use | Start here |
+| --- | --- |
+| **Pipecat** | [`pipecat-synthesia`](https://github.com/synthesia-ai/pipecat-synthesia) (`pip install "pipecat-synthesia[livekit]"`), with its own [quickstart](https://github.com/synthesia-ai/pipecat-synthesia/blob/main/quickstarts/pipecat/README.md) and [reference](https://developers.synthesia.io/docs/ia-pipecat-plugin-reference) |
+| **LiveKit Agents in Node.js** | [`@livekit/agents-plugin-synthesia`](https://www.npmjs.com/package/@livekit/agents-plugin-synthesia) |
+| **No LiveKit project** | [Let Synthesia host the room](https://developers.synthesia.io/docs/ia-hosted-call): start a session from your backend and your agent joins a room Synthesia runs |
+
+The [`synthesia-interactive-avatar` skill](https://github.com/synthesia-ai/skills) walks a coding agent (Claude Code, Cursor, Codex) through any of these: `npx skills add synthesia-ai/skills`.
 
 ## Optional noise reduction
 

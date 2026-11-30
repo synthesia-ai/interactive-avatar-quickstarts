@@ -68,7 +68,7 @@ avatar = synthesia.AvatarSession(synthesia.AvatarConfig(avatar_ids=[AVATAR_ID]))
 await avatar.start(session, room=ctx.room)   # before session.start() — order matters
 ```
 
-The agent produces speech exactly as it always does; the plugin intercepts `session.output.audio` and the avatar lip-syncs it. The plugin ships on PyPI as [`livekit-plugins-synthesia`](https://pypi.org/project/livekit-plugins-synthesia/); see the [LiveKit plugin docs](https://docs.livekit.io/agents/models/avatar/plugins/synthesia/) for its full API. That means you can swap any STT/LLM/TTS providers in `AgentSession` and the avatar lines never change.
+The agent produces speech exactly as it always does; the plugin intercepts `session.output.audio` and the avatar lip-syncs it. The plugin ships on PyPI as [`livekit-plugins-synthesia`](https://pypi.org/project/livekit-plugins-synthesia/); see the [plugin reference](https://developers.synthesia.io/docs/ia-livekit-plugin-reference) (or [LiveKit's docs](https://docs.livekit.io/agents/models/avatar/plugins/synthesia/)) for its full API. That means you can swap any STT/LLM/TTS providers in `AgentSession` and the avatar lines never change. Using Pipecat or Node.js instead? See [other ways to add an avatar](../README.md#other-ways-to-add-an-avatar).
 
 ## Make it yours
 
