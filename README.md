@@ -11,12 +11,12 @@ Each recipe is self-contained, with its own README, dependencies, and `.env.exam
 | [`tools/`](tools/) | LLM uses tools to fill a booking form in the browser as you speak, and your edits flow back to the agent: tool calling plus UI state sync over LiveKit data channels. |
 | [`hosted-room/`](hosted-room/) | Synthesia hosts the room, so there's no LiveKit project to set up: your backend starts a session with a deployment ID, and your agent and the browser join with the tokens it returns. |
 
-### Other ways to add the avatar
+## Other ways to add the avatar
 
 | You have | Use |
 | --- | --- |
-| A website, and no agent of your own | The [managed widget](https://developers.synthesia.io/docs/ia-website-widget): create it in Synthesia Studio (**Build in Studio**) and paste its snippet. No code. |
-| A Node.js LiveKit agent | [`@livekit/agents-plugin-synthesia`](https://www.npmjs.com/package/@livekit/agents-plugin-synthesia): the same few lines as `minimal/`, in camelCase. See the [plugin reference](https://developers.synthesia.io/docs/ia-livekit-plugin-reference). |
+| A website, and no agent of your own | The [managed widget](https://developers.synthesia.io/docs/ia-website-widget): create it in Synthesia Studio (**Build in Studio**) and paste its snippet. No code or API key. |
+| A Node.js LiveKit agent | [`@livekit/agents-plugin-synthesia`](https://www.npmjs.com/package/@livekit/agents-plugin-synthesia): the same API as the Python plugin in `minimal/`, in camelCase. See the [plugin reference](https://developers.synthesia.io/docs/ia-livekit-plugin-reference). |
 | A Pipecat bot | [`pipecat-synthesia`](https://github.com/synthesia-ai/pipecat-synthesia), with runnable examples for users on LiveKit, Daily or SmallWebRTC. |
 | Claude Code, Cursor or another coding agent | The [Synthesia skill](https://github.com/synthesia-ai/skills) picks the right route for your codebase and wires the avatar in. |
 
