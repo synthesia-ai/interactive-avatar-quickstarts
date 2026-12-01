@@ -76,8 +76,7 @@
           }, 30000);
         }
       } catch (err) {
-        clearTimeout(avatarWaitTimer);
-        if (room) await room.disconnect();   // e.g. mic denied after joining: leave the room
+        if (room) await room.disconnect().catch(() => {});   // e.g. mic denied: leave so the agent and avatar stop
         resetUI('Failed to connect: ' + err.message);
       }
     }
