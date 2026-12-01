@@ -39,6 +39,8 @@ async def run_agent(livekit_url: str, agent_token: str) -> None:
 
         room.on("participant_disconnected", on_left)
         room.on("disconnected", lambda *_: ended.set())  # session ended
+        if user.identity not in room.remote_participants:  # left before the avatar arrived
+            ended.set()
 
         async with utils.http_context.open():  # plugins need an HTTP session outside a worker
             session = AgentSession(llm=openai.realtime.RealtimeModel(voice=VOICE))

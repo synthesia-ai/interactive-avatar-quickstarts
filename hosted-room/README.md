@@ -13,7 +13,7 @@ Talk to a [Synthesia Interactive Avatar](https://www.synthesia.io/features/avata
 
 - Python **3.10** or later (tested on 3.12)
 - **Synthesia** API key from a workspace with [Interactive Avatars](https://www.synthesia.io/features/avatars/interactive-avatars), with the `interactive_avatars:write` [scope](https://developers.synthesia.io/docs/scopes)
-- An **API deployment** in Synthesia Studio set to **Synthesia hosts the call**, with an avatar picked. Copy its deployment ID, which starts with `dep_`.
+- A **deployment** in Synthesia Studio: **Build with API → Synthesia hosts the room**, with an avatar picked. Copy its deployment ID, which starts with `dep_`.
 - **OpenAI** API key with Realtime access, from [platform.openai.com](https://platform.openai.com/api-keys)
 
 ## Run it
