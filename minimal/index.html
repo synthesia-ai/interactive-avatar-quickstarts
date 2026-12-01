@@ -72,6 +72,8 @@
           }, 30000);
         }
       } catch (err) {
+        clearTimeout(avatarWaitTimer);
+        if (room) await room.disconnect();   // e.g. mic denied after joining: leave the room
         resetUI('Failed to connect: ' + err.message);
       }
     }
