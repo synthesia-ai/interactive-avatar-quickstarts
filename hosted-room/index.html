@@ -38,11 +38,10 @@
       let avatarJoined = false;
       let avatarWaitTimer;
       try {
-        // The server starts a Synthesia session and its agent, and returns a join-only token.
-        // Join within 60 seconds, or the session ends.
+        // The server starts the session and agent; join within 60 s or the session ends.
         const resp = await fetch('/session', { method: 'POST' });
-        const body = await resp.json();
-        if (!resp.ok) throw new Error(body.error);
+        const body = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(body.error || resp.statusText);
         const { url, token } = body;
         room = new Room();
         // The avatar is a regular LiveKit participant. Attach both its tracks to
@@ -77,6 +76,8 @@
           }, 30000);
         }
       } catch (err) {
+        clearTimeout(avatarWaitTimer);
+        if (room) await room.disconnect();   // e.g. mic denied after joining: leave the room
         resetUI('Failed to connect: ' + err.message);
       }
     }
@@ -84,8 +85,7 @@
     async function stop() {
       button.disabled = true;
       status.textContent = 'Stopping…';
-      // Disconnecting ends the session cleanly: the agent sees you leave, leaves too,
-      // and billing stops. (This does NOT stop the local server process.)
+      // Leaving ends the session: the agent leaves too and billing stops.
       if (room) await room.disconnect();   // the Disconnected handler resets the UI
     }
 

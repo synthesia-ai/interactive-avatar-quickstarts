@@ -1,19 +1,17 @@
 # Synthesia Interactive Avatar — Hosted Room Quickstart
 
-Talk to a [Synthesia Interactive Avatar](https://www.synthesia.io/features/avatars/interactive-avatars) in a room Synthesia hosts. You bring the agent, here a Python [LiveKit agent](https://docs.livekit.io/agents/) on OpenAI Realtime. Synthesia runs the room and the avatar. You don't need a LiveKit project, the LiveKit CLI or the avatar plugin: add three values to `.env` and run one command.
+Talk to a [Synthesia Interactive Avatar](https://www.synthesia.io/features/avatars/interactive-avatars) in a room Synthesia hosts. You bring the agent (a Python [LiveKit agent](https://docs.livekit.io/agents/) on OpenAI Realtime); Synthesia runs the room and avatar. No LiveKit project, LiveKit CLI or avatar plugin: add three values to `.env` and run one command.
 
 **How it works:**
 
 1. You click **Start**. `server.py` starts a session with your deployment ID.
 2. Synthesia starts the room and the avatar, and returns two tokens: a join-only `participantToken` for the browser, and an `agentToken` for your agent.
-3. `server.py` starts the agent in `agent.py` with the agent token, and sends only the participant token to the browser.
+3. `server.py` starts the agent with the agent token and sends the browser only the participant token.
 4. The agent finds the avatar in the room and sends it its speech. The avatar publishes lip-synced video and audio, which the browser plays.
-
-The avatar is usually in the room before your agent joins, so it appears within a few seconds.
 
 ## Prerequisites
 
-- Python **3.10** or later
+- Python **3.10** or later (tested on 3.12)
 - **Synthesia** API key from a workspace with [Interactive Avatars](https://www.synthesia.io/features/avatars/interactive-avatars), with the `interactive_avatars:write` [scope](https://developers.synthesia.io/docs/scopes)
 - An **API deployment** in Synthesia Studio set to **Synthesia hosts the call**, with an avatar picked. Copy its deployment ID, which starts with `dep_`.
 - **OpenAI** API key with Realtime access, from [platform.openai.com](https://platform.openai.com/api-keys)
@@ -32,7 +30,7 @@ Open <http://localhost:8080>, click **Start**, and allow the microphone. The ava
 
 ## The integration
 
-Your backend starts the session and hands each token to the right place (`server.py`):
+`server.py` (abridged):
 
 ```python
 resp = await http.post(
@@ -41,11 +39,11 @@ resp = await http.post(
     headers={"Authorization": f"Bearer {SYNTHESIA_API_KEY}"},
 )
 conn = (await resp.json())["connection"]
-asyncio.create_task(run_agent(conn["livekitUrl"], conn["agentToken"]))  # server-side only
+running_agents.add(asyncio.create_task(run_agent(conn["livekitUrl"], conn["agentToken"])))
 return {"url": conn["livekitUrl"], "token": conn["participantToken"]}  # to the browser
 ```
 
-Your agent joins with the agent token and sends its speech to the avatar (`agent.py`):
+`agent.py` (abridged):
 
 ```python
 await room.connect(livekit_url, agent_token)
@@ -56,30 +54,30 @@ session.output.audio = DataStreamAudioOutput(
 await session.start(agent=Agent(instructions=INSTRUCTIONS), room=room)
 ```
 
-The avatar only lip-syncs speech it receives over this data stream, so don't publish the agent's audio as a track. The browser is a plain LiveKit client with no Synthesia-specific code.
+The avatar only lip-syncs speech sent over this data stream, so don't publish the agent's audio as a track. The browser needs no Synthesia-specific code.
 
 ## Make it yours
 
 - **Personality**: edit `INSTRUCTIONS` and `GREETING` in `agent.py`.
 - **Voice**: set `VOICE` in `agent.py` to an [OpenAI Realtime voice](https://platform.openai.com/docs/guides/realtime) that suits your avatar.
 - **Avatar**: change it on your deployment in Studio. New sessions use it straight away, with no code change.
-- **Models**: replace `llm=` with any [LiveKit Agents provider](https://docs.livekit.io/agents/models/), or an STT, LLM and TTS pipeline. Use each provider's own plugin and key. Models billed through LiveKit Inference need a LiveKit project of your own, which this route doesn't have.
+- **Models**: replace `llm=` with any [LiveKit Agents provider](https://docs.livekit.io/agents/models/) or an STT/LLM/TTS pipeline, using its own plugin and key. LiveKit Inference models need your own LiveKit project.
 - **Call limits**: set the session length (default 20 minutes) and inactivity timeout (default 5 minutes) on your deployment in Studio.
 
 ## Going to production
 
-- **One agent per session.** This recipe runs each agent as a task inside `server.py`, which is fine for a demo. In production, run agents on your own workers, for example from a job queue, and give each one its session's `agentToken`.
-- **Start the agent straight away.** The tokens expire 60 seconds after the session starts, and the session ends if nobody joins by its `joinBy` time. The agent leaves if the avatar or the user hasn't joined within 60 seconds.
-- **Billing** starts when your agent joins and stops when the session ends. The agent leaves when the user does. If you change that, make sure every session still ends.
-- **Protect `/session`** with your app's auth, because every call starts a session. Keep `SYNTHESIA_API_KEY` and the agent token on your server.
-- **No LiveKit dashboard.** The room is in Synthesia's LiveKit project, not yours, so the LiveKit Cloud Agent Console and `python agent.py dev` don't apply. Test through the frontend, as above.
+- **Run agents on workers.** Each session needs its own agent. `server.py` runs them as tasks, which is fine for a demo; in production, hand each `agentToken` to a worker (for example via a job queue).
+- **Start the agent straight away.** The tokens expire 60 seconds after the session starts. The agent leaves if the avatar and the user haven't both joined within 60 seconds of it starting.
+- **Always leave.** Billing runs while your agent is in the room. The agent leaves when the user does, including a closed or crashed tab; keep that if you change it.
+- **Protect `/session`** with your app's auth: every call starts a session. Keep `SYNTHESIA_API_KEY` and the agent token on your server.
+- **No LiveKit dashboard.** The room is in Synthesia's LiveKit project, so the Agent Console and `python agent.py dev` don't apply. Test through the frontend.
 - **Pipecat** can't join a hosted room yet. To use [`pipecat-synthesia`](https://github.com/synthesia-ai/pipecat-synthesia), run your own LiveKit room.
 
 See [Let Synthesia host the room](https://developers.synthesia.io/docs/ia-hosted-call) for the full API.
 
 ## Troubleshooting
 
-The frontend shows the error code and detail from Synthesia. The server terminal logs the full response, including a `requestId` to quote to Synthesia support.
+The frontend shows Synthesia's error code and detail; the server terminal logs the full response, including a `requestId` for support.
 
 | Symptom | Likely cause / fix |
 | --- | --- |
