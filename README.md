@@ -15,14 +15,14 @@ Each recipe is self-contained, with its own README, dependencies, and `.env.exam
 
 | You have | Use |
 | --- | --- |
-| A website, and no agent of your own | The [managed widget](https://developers.synthesia.io/docs/ia-website-widget): create it in Synthesia Studio (**Build in Studio**) and paste its snippet. No code or API key. |
-| A Node.js LiveKit agent | [`@livekit/agents-plugin-synthesia`](https://www.npmjs.com/package/@livekit/agents-plugin-synthesia): the same API as the Python plugin in `minimal/`, in camelCase. See the [plugin reference](https://developers.synthesia.io/docs/ia-livekit-plugin-reference). |
-| A Pipecat bot | [`pipecat-synthesia`](https://github.com/synthesia-ai/pipecat-synthesia), with runnable examples for users on LiveKit, Daily or SmallWebRTC. |
+| A website, and no agent of your own | The [managed widget](https://developers.synthesia.io/docs/ia-website-widget): create it in Synthesia Studio (**Build in Studio**) and paste its snippet. No API key, LLM or backend needed. |
+| A Node.js LiveKit agent | [`@livekit/agents-plugin-synthesia`](https://www.npmjs.com/package/@livekit/agents-plugin-synthesia): the same API as the Python plugin in `minimal/`, in camelCase. Install the version that matches your `@livekit/agents`. See the [plugin reference](https://developers.synthesia.io/docs/ia-livekit-plugin-reference). |
+| A Pipecat bot | [`pipecat-synthesia`](https://github.com/synthesia-ai/pipecat-synthesia), with runnable examples for LiveKit, Daily and SmallWebRTC. See the [plugin reference](https://developers.synthesia.io/docs/ia-pipecat-plugin-reference). |
 | Claude Code, Cursor or another coding agent | The [Synthesia skill](https://github.com/synthesia-ai/skills) picks the right route for your codebase and wires the avatar in. |
 
 ## Prerequisites
 
-Every recipe needs a **Synthesia API key** for [Interactive Avatars](https://www.synthesia.io/features/avatars/interactive-avatars). `minimal/`, `rag/` and `tools/` also need a [**LiveKit Cloud**](https://cloud.livekit.io) project; `hosted-room/` needs an API deployment in Synthesia Studio instead. Each recipe's README lists everything else it needs: providers, keys, and how to run it.
+Every recipe needs a **Synthesia API key** for [Interactive Avatars](https://www.synthesia.io/features/avatars/interactive-avatars), with the `interactive_avatars:write` [scope](https://developers.synthesia.io/docs/scopes). `minimal/`, `rag/` and `tools/` also need a [**LiveKit Cloud**](https://cloud.livekit.io) project; `hosted-room/` needs an API deployment in Synthesia Studio instead. Each recipe's README lists everything else it needs: providers, keys, and how to run it.
 
 ## Optional noise reduction
 
