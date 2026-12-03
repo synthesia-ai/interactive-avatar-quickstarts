@@ -69,7 +69,7 @@ The avatar only lip-syncs speech sent over this data stream, so don't publish th
 - **Run agents on workers.** Each session needs its own agent. `server.py` runs them as tasks, which is fine for a demo; in production, hand each `agentToken` to a worker (for example via a job queue).
 - **Start the agent straight away.** The tokens expire 60 seconds after the session starts. The agent leaves if the avatar and the user haven't both joined within 60 seconds of it starting.
 - **Always leave.** Billing runs while your agent is in the room. The agent leaves when the user does, including a closed or crashed tab; keep that if you change it.
-- **Protect `/session`** with your app's auth: every call starts a session. Keep `SYNTHESIA_API_KEY` and the agent token on your server.
+- **Protect `/session`** with your app's auth and a cap on concurrent sessions (this recipe's `MAX_SESSIONS`): every call starts a session. Keep `SYNTHESIA_API_KEY` and the agent token on your server.
 - **No LiveKit dashboard.** The room is in Synthesia's LiveKit project, so the Agent Console and `python agent.py dev` don't apply. Test through the frontend.
 - **Pipecat** can't join a hosted room yet. To use [`pipecat-synthesia`](https://github.com/synthesia-ai/pipecat-synthesia), run your own LiveKit room.
 

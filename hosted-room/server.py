@@ -23,7 +23,9 @@ PORT = 8080
 ALLOWED_ORIGINS = {f"http://localhost:{PORT}", f"http://127.0.0.1:{PORT}"}
 REQUIRED_ENV = ("SYNTHESIA_API_KEY", "SYNTHESIA_DEPLOYMENT_ID", "OPENAI_API_KEY")
 SESSIONS_URL = "https://developers.synthesia.io/api/interactive-avatars/sessions"
+MAX_SESSIONS = 2  # limits spend if the demo is exposed; two tabs still work
 running_agents: set[asyncio.Task] = set()  # keeps agent tasks referenced
+start_lock = asyncio.Lock()  # one start at a time, so a burst can't overshoot the cap
 
 
 async def session(request: web.Request) -> web.Response:
@@ -31,30 +33,35 @@ async def session(request: web.Request) -> web.Response:
     origin = request.headers.get("Origin")
     if origin and origin not in ALLOWED_ORIGINS:  # stops other sites' pages starting sessions
         return web.json_response({"error": "cross-site request refused"}, status=403)
-    try:
-        async with (
-            aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as http,
-            http.post(
-                SESSIONS_URL,
-                json={"deploymentId": os.environ["SYNTHESIA_DEPLOYMENT_ID"]},
-                headers={"Authorization": f"Bearer {os.environ['SYNTHESIA_API_KEY']}"},
-            ) as resp,
-        ):
-            body = await resp.json(content_type=None)
-    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as e:
-        logger.error("session start failed: %r", e)
-        return web.json_response({"error": "Synthesia request failed; see server log"}, status=502)
-    if resp.status != 201:
-        logger.error("session start failed: HTTP %s %s", resp.status, body)  # quote requestId
-        detail = body.get("detail") or body.get("title")
-        return web.json_response({"error": f"{body.get('code')}: {detail}"}, status=502)
+    async with start_lock:
+        if len(running_agents) >= MAX_SESSIONS:
+            error = "too many sessions running; try again shortly"
+            return web.json_response({"error": error}, status=429)
+        try:
+            async with (
+                aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as http,
+                http.post(
+                    SESSIONS_URL,
+                    json={"deploymentId": os.environ["SYNTHESIA_DEPLOYMENT_ID"]},
+                    headers={"Authorization": f"Bearer {os.environ['SYNTHESIA_API_KEY']}"},
+                ) as resp,
+            ):
+                body = await resp.json(content_type=None)
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as e:
+            logger.error("session start failed: %r", e)
+            error = "Synthesia request failed; see server log"
+            return web.json_response({"error": error}, status=502)
+        if resp.status != 201:
+            logger.error("session start failed: HTTP %s %s", resp.status, body)  # quote requestId
+            detail = body.get("detail") or body.get("title")
+            return web.json_response({"error": f"{body.get('code')}: {detail}"}, status=502)
 
-    conn = body["connection"]
-    logger.info("session %s started; join by %s", body["id"], conn["joinBy"])
-    # agentToken never leaves the server.
-    task = asyncio.create_task(run_agent(conn["livekitUrl"], conn["agentToken"]))
-    running_agents.add(task)
-    task.add_done_callback(_agent_done)
+        conn = body["connection"]
+        logger.info("session %s started; join by %s", body["id"], conn["joinBy"])
+        # agentToken never leaves the server.
+        task = asyncio.create_task(run_agent(conn["livekitUrl"], conn["agentToken"]))
+        running_agents.add(task)
+        task.add_done_callback(_agent_done)
     return web.json_response({"url": conn["livekitUrl"], "token": conn["participantToken"]})
 
 

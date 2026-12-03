@@ -29,7 +29,7 @@
   <div id="media"></div>
   <div id="pill" class="hidden"><span class="dot"></span><span id="pill-text"></span></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.24.1/dist/livekit-client.umd.min.js" integrity="sha384-bEBX66JcfDtveS4XnY3CM0ELufJ30A+CMwvispkDJIVEfQ0PNbMKMFX6aRlS93we" crossorigin="anonymous"></script>
   <script>
     const { Room, RoomEvent } = LivekitClient;
     const status = document.getElementById('status');
@@ -103,6 +103,7 @@
           }, 30000);
         }
       } catch (err) {
+        if (room) await room.disconnect().catch(() => {});   // e.g. mic denied: leave so the agent and avatar stop
         resetUI('Failed to connect: ' + err.message);
       }
     }
